@@ -605,16 +605,36 @@
         showToast('찜 목록에서 제거했어요', true);
       }
     }
+    // 유형별로 가까운 순 1곳씩 먼저 배정하고 남은 자리를 거리순으로 채워요.
+    // (공원 데이터가 도로보다 훨씬 많아서, 그냥 거리순으로만 뽑으면 늘 공원만 나오는 문제가 있었어요)
+    function pickBalancedTop3(sortedList) {
+      var groups = {}, order = [];
+      sortedList.forEach(function (c) {
+        if (!groups[c.type]) { groups[c.type] = []; order.push(c.type); }
+        groups[c.type].push(c);
+      });
+      var picked = [], pickedIds = {};
+      order.forEach(function (t) {
+        if (picked.length < 3 && groups[t].length) { var c = groups[t][0]; picked.push(c); pickedIds[c.id] = true; }
+      });
+      for (var i = 0; picked.length < 3 && i < sortedList.length; i++) {
+        var c = sortedList[i];
+        if (!pickedIds[c.id]) { picked.push(c); pickedIds[c.id] = true; }
+      }
+      return picked;
+    }
     function renderCourses() {
       if (!state.locationAvailable) {
         $('courseList').innerHTML = '<p style="text-align:center;color:var(--ink-faint);font-size:12.5px;padding:30px 0;">위치 정보를 인식할 수 없어 경로를 추천할 수 없습니다.</p>';
         return;
       }
-      var list = courses.filter(function (c) {
-        var okType = state.typeFilter === 'all' || c.type === state.typeFilter;
-        var okTime = state.timeFilter === 'all' || c.time <= parseInt(state.timeFilter, 10);
-        return okType && okTime;
-      }).slice(0, 3);
+      var okTime = function (c) { return state.timeFilter === 'all' || c.time <= parseInt(state.timeFilter, 10); };
+      var list;
+      if (state.typeFilter !== 'all') {
+        list = courses.filter(function (c) { return c.type === state.typeFilter && okTime(c); }).slice(0, 3);
+      } else {
+        list = pickBalancedTop3(courses.filter(okTime));
+      }
       $('courseList').innerHTML = list.map(courseCardHTML).join('') || '<p style="text-align:center;color:var(--ink-faint);font-size:12.5px;padding:30px 0;">조건에 맞는 코스가 없어요</p>';
       wireCourseCards($('courseList'));
     }
