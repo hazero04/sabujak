@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>사부작사부작 · 산책 코스 추천</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="sabujak.css?v=2">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+
+  <!-- LOGIN -->
+  <div class="screen" id="screen-login">
+    <div class="login-hero">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 20c1-4-2-5-2-8a5 5 0 0 1 10 0c0 3-3 4-2 8"/><circle cx="12" cy="8" r="1.4" fill="#fff" stroke="none"/></svg></div>
+      <h1 class="display">오늘 하루,<br>사부작사부작 걸어볼까요</h1>
+      <p>현재 위치를 기준으로 산책하기 좋은 길을 찾아드려요.</p>
+    </div>
+    <div class="authcard">
+      <div class="tabs2">
+        <button class="active" data-authtab="login">로그인</button>
+        <button data-authtab="signup">회원가입</button>
+      </div>
+
+      <div id="pane-login">
+        <div class="field"><label>아이디</label><input type="text" id="loginId" placeholder="아이디를 입력하세요" autocomplete="off"></div>
+        <div class="field"><label>비밀번호</label><input type="password" id="loginPw" placeholder="비밀번호를 입력하세요" autocomplete="off"></div>
+        <div class="field-msg error" id="loginError" hidden></div>
+        <button class="primary-btn" id="loginBtn">로그인하고 산책 시작</button>
+        <div class="signin-foot">계정이 없으신가요? 위에서 회원가입을 눌러주세요</div>
+      </div>
+
+      <div id="pane-signup" hidden>
+        <div class="signup-grid">
+          <div class="field full"><label>이름</label><input type="text" id="suName" placeholder="홍길동"></div>
+          <div class="field full">
+            <label>생년월일</label>
+            <div class="wheel-picker" id="birthWheel">
+              <div class="wheel-highlight"></div>
+              <div class="wheel-col" id="wheelYear" data-unit="년"></div>
+              <div class="wheel-col" id="wheelMonth" data-unit="월"></div>
+              <div class="wheel-col" id="wheelDay" data-unit="일"></div>
+            </div>
+          </div>
+          <div class="field full"><label>전화번호</label><input type="text" id="suPhone" placeholder="010-0000-0000"></div>
+          <div class="field full">
+            <label>아이디</label>
+            <input type="text" id="suId" placeholder="사용할 아이디">
+            <div class="field-msg" id="idCheckMsg" hidden></div>
+          </div>
+          <div class="field full"><label>비밀번호</label><input type="password" id="suPw" placeholder="••••••••"></div>
+          <div class="field full"><label>주소</label><input type="text" id="addrInput" placeholder="동네 인증을 눌러 자동으로 채워요"></div>
+        </div>
+        <button type="button" class="geobtn" id="geoBtn" style="margin-top:10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
+          현재 위치로 동네 인증하기
+        </button>
+        <div class="field-msg error" id="signupError" hidden></div>
+        <button class="primary-btn" id="signupBtn" style="margin-top:10px;">가입하고 시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div class="screen" id="screen-app" hidden>
+    <!-- HOME -->
+    <div class="app-content" id="tab-home">
+      <div class="app-header" style="padding-left:0;padding-right:0;">
+        <span class="loc-chip"><span class="loc-dot"></span><span id="locChipText">위치 확인 중...</span></span>
+        <button class="avatar-btn" id="toMypageBtn">지</button>
+      </div>
+      <h2 class="home-title display">오늘은 이 코스로<br>산책해볼까요?</h2>
+      <p class="home-sub">현재 위치 기준으로 가까운 순 3곳을 골라봤어요</p>
+
+      <div class="chiprow" id="typeChips">
+        <button class="chip active" data-type="all">전체</button>
+        <button class="chip" data-type="park">공원</button>
+        <button class="chip" data-type="alley">골목길</button>
+      </div>
+      <div class="chiprow" id="timeChips">
+        <button class="chip time active" data-time="all">시간 전체</button>
+        <button class="chip time" data-time="20">~20분</button>
+        <button class="chip time" data-time="40">~40분</button>
+        <button class="chip time" data-time="60">~60분</button>
+      </div>
+
+      <div id="courseList"></div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="app-content" id="tab-ranking" hidden>
+      <h2 class="home-title display" style="font-size:20px;">완주 랭킹</h2>
+      <p class="home-sub">매주 월요일 초기화돼요</p>
+      <div class="seg">
+        <button class="active" data-rank="all">전체 랭킹</button>
+        <button data-rank="local">우리 동네</button>
+      </div>
+      <p class="rank-note" id="rankNote">스탬프 수가 같으면 같은 순위로 표시되고, 다음 순위는 건너뛰지 않아요 (예: 공동 2위 다음은 3위).</p>
+      <div id="rankList"></div>
+    </div>
+
+    <!-- WISHLIST -->
+    <div class="app-content" id="tab-wishlist" hidden>
+      <h2 class="home-title display" style="font-size:20px;">찜한 코스</h2>
+      <p class="home-sub">하트를 누른 코스가 여기 모여요</p>
+      <div id="wishlistList"></div>
+    </div>
+
+    <!-- MYPAGE -->
+    <div class="app-content" id="tab-mypage" hidden>
+      <h2 class="home-title display" style="font-size:20px;">마이페이지</h2>
+      <div class="profile-card">
+        <div class="pav" id="pavInitial">?</div>
+        <div>
+          <div class="pname" id="pnameText">-</div>
+          <div class="pbadge">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/></svg>
+            <span id="pbadgeHood">성수1가동</span> 인증완료
+          </div>
+        </div>
+      </div>
+      <div class="stat-row" id="statRow" hidden>
+        <div class="stat-tile"><div class="v tnum" id="statWalks">0</div><div class="l">총 산책</div></div>
+        <div class="stat-tile"><div class="v tnum" id="statDist">0.0</div><div class="l">총 거리(km)</div></div>
+        <div class="stat-tile"><div class="v tnum" id="statTime">0:00</div><div class="l">총 시간</div></div>
+      </div>
+
+      <div class="section-title">완주 스탬프 <span style="color:var(--ink-faint); font-weight:400; font-size:11.5px;" id="stampCountLbl">0 / 12</span></div>
+      <div class="stamp-grid" id="stampGrid"></div>
+
+      <div class="section-title">산책 기록</div>
+      <div id="recordList"></div>
+
+      <div class="section-title" style="margin-top:16px;">설정</div>
+      <div class="setting-row" id="changePwBtn"><span>비밀번호 변경</span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>
+      <div class="setting-row danger" id="logoutBtn"><span>로그아웃</span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+
+    <nav class="tabbar" id="tabbar">
+      <div class="tab-indicator" id="tabIndicator"></div>
+      <button class="active" data-tab="home">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        홈
+      </button>
+      <button data-tab="ranking">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V10M12 20V4M18 20v-6"/></svg>
+        랭킹
+      </button>
+      <button data-tab="wishlist">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.8-10-9.5C0.3 7.8 3 4 7 4c2.2 0 3.8 1.2 5 3 1.2-1.8 2.8-3 5-3 4 0 6.7 3.8 5 7.5-2.5 4.7-10 9.5-10 9.5z"/></svg>
+        찜
+      </button>
+      <button data-tab="mypage">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"/></svg>
+        마이
+      </button>
+    </nav>
+  </div>
+
+  <!-- course sheet (실제 카카오맵) -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="courseSheet" hidden>
+    <button class="sheet-close" id="sheetCloseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="sheet-handle"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-cta">
+      <button class="primary-btn" id="startBtn">탐색 시작</button>
+    </div>
+  </div>
+
+  <!-- confirm modal -->
+  <div class="modal-backdrop" id="confirmBackdrop" hidden></div>
+  <div class="modal" id="confirmModal" hidden>
+    <div class="micon"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7-6.3-4.6L5.7 20.3l2.3-7-6-4.4h7.6z"/></svg></div>
+    <h3>이 코스로 산책하시겠습니까?</h3>
+    <p id="confirmDesc">선택하신 코스로 실시간 경로 안내를 시작해요.</p>
+    <div class="modal-btns">
+      <button class="btn-ghost" id="confirmNo">아니오</button>
+      <button class="btn-solid" id="confirmYes">예, 시작할게요</button>
+    </div>
+  </div>
+
+  <!-- 위치 확인 실패 modal -->
+  <div class="modal-backdrop" id="locErrorBackdrop" hidden></div>
+  <div class="modal" id="locErrorModal" hidden>
+    <div class="micon" style="background:var(--sunset-pale);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sunset)" stroke-width="2"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><path d="M9.5 9l5 5M14.5 9l-5 5"/></svg></div>
+    <h3>위치를 확인할 수 없어요</h3>
+    <p>위치 정보를 인식할 수 없어 경로를 추천할 수 없습니다. 브라우저의 위치 권한을 허용한 뒤 새로고침해주세요.</p>
+    <div class="modal-btns">
+      <button class="btn-solid" id="locErrorOk" style="flex:none; padding-left:24px; padding-right:24px; margin:0 auto;">확인</button>
+    </div>
+  </div>
+
+  <!-- 비밀번호 변경 modal -->
+  <div class="modal-backdrop" id="pwBackdrop" hidden></div>
+  <div class="modal" id="pwModal" hidden>
+    <div class="micon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--moss)" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h3>비밀번호 변경</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;text-align:left;margin-bottom:16px;">
+      <div class="field"><label>현재 비밀번호</label><input type="password" id="pwCurrent"></div>
+      <div class="field"><label>새 비밀번호</label><input type="password" id="pwNew"></div>
+      <div class="field"><label>새 비밀번호 확인</label><input type="password" id="pwNewConfirm"></div>
+      <div class="field-msg error" id="pwError" hidden></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-ghost" id="pwCancel">취소</button>
+      <button class="btn-solid" id="pwSave">저장</button>
+    </div>
+  </div>
+
+  <!-- tracking (실제 카카오맵 위에서 실시간 이동) -->
+  <div class="screen tracking" id="trackingScreen" hidden>
+    <div class="track-map">
+      <div class="track-top">
+        <button class="track-back" id="trackBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span class="track-title" id="trackTitle">코스 안내 중</span>
+      </div>
+      <div id="trackMap" class="kakao-map"></div>
+    </div>
+    <div class="track-panel">
+      <div class="track-progress-wrap">
+        <svg class="track-ring" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="26" fill="none" stroke="var(--bg-alt)" stroke-width="6"/>
+          <circle id="ringProgress" cx="30" cy="30" r="26" fill="none" stroke="var(--moss)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 30 30)"/>
+          <text id="ringPct" x="30" y="34" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="Do Hyeon">0%</text>
+        </svg>
+        <div class="track-stats">
+          <div><div class="v tnum" id="trackTime">00:00</div><div class="l">경과 시간</div></div>
+          <div><div class="v tnum" id="trackDist">0.00<span style="font-size:11px;">km</span></div><div class="l">이동 거리</div></div>
+        </div>
+      </div>
+      <div class="track-btns">
+        <button class="btn-finish ready" id="finishBtn">완주하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- celebrate -->
+  <div class="celebrate" id="celebrate" hidden>
+    <div class="stampIcon"><svg viewBox="0 0 24 24"><path d="M9 2h2L9.6 9.6 7.3 8.1 9 2zM15 2h-2l1.4 7.6 2.3-1.5L15 2z"/><circle cx="12" cy="14.6" r="6.4"/></svg></div>
+    <h3 class="display">완주 메달 획득!</h3>
+    <p>코스가 마음에 드셨다면 별점과 후기를 남겨주세요</p>
+    <div class="rate-stars" id="rateStars">
+      <button data-v="1"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7-6.3-4.6L5.7 20.3l2.3-7-6-4.4h7.6z"/></svg></button>
+      <button data-v="2"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7-6.3-4.6L5.7 20.3l2.3-7-6-4.4h7.6z"/></svg></button>
+      <button data-v="3"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7-6.3-4.6L5.7 20.3l2.3-7-6-4.4h7.6z"/></svg></button>
+      <button data-v="4"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7-6.3-4.6L5.7 20.3l2.3-7-6-4.4h7.6z"/></svg></button>
+      <button data-v="5"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7-6.3-4.6L5.7 20.3l2.3-7-6-4.4h7.6z"/></svg></button>
+    </div>
+    <textarea class="celeb-review" id="celebReviewText" placeholder="오늘 산책 어떠셨나요? (선택)"></textarea>
+    <button class="celeb-submit" id="celebSubmit">기록 저장하고 홈으로</button>
+  </div>
+
+</div>
+
+<!-- 1) Supabase (공유 회원/랭킹/리뷰 백엔드) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- 2) 카카오맵 SDK (autoload=false로 불러온 뒤 sabujak.js에서 로드 시점을 제어) -->
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dd424cd86ebbef25b1036d0c0de22605&libraries=services&autoload=false"></script>
+<!-- 3) 앱 로직 -->
+<script src="sabujak.js?v=7"></script>
+</body>
+</html>
