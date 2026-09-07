@@ -714,16 +714,16 @@
       $('courseSheet').hidden = false;
       renderSheetMap(c);
 
+      // 지도에 그리는 실제 경로만 Tmap 값으로 바꾸고, 거리·예상 시간·난이도는 홈 화면과
+      // 똑같이 코스 자체의 값으로 고정해요 (Tmap 값은 "내 위치→코스" 이동 거리라 서로 다른 값이라
+      // 화면마다 다르게 보이던 문제가 있었어요).
       if (!c._realPathLoaded) {
         buildRealPath(c).then(function (real) {
           if (state.selected !== c) return; // 그새 다른 코스로 넘어갔으면 무시
           if (real) {
-            c.path = real.path; c.dist = real.dist; c.time = real.time; c.diff = difficultyFor(real.dist);
+            c.path = real.path;
             c._realPathLoaded = true;
             renderSheetMap(c);
-            if ($('metaDist')) $('metaDist').textContent = c.dist + 'km';
-            if ($('metaTime')) $('metaTime').textContent = '약 ' + c.time + '분';
-            if ($('metaDiff')) $('metaDiff').textContent = c.diff;
             if ($('sheetMapBadge')) $('sheetMapBadge').textContent = 'Tmap 실제 도보 경로';
           } else if ($('sheetMapBadge')) {
             $('sheetMapBadge').textContent = '예상 경로 (Tmap 응답 없음)';
