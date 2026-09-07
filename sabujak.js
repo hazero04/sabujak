@@ -10,6 +10,17 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var PROFILE_COLS = 'id,name,hood,stamps,stamp_total,walks,dist_km,time_min';
 
+  /* ---------- 로그인 상태 유지 (새로고침해도 로그아웃되지 않도록) ---------- */
+  var SESSION_KEY = 'sabujak_session_id';
+  function saveSession(id) { try { localStorage.setItem(SESSION_KEY, id); } catch (e) {} }
+  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+  function readSession() { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } }
+  async function fetchProfileById(id) {
+    var res = await sb.from('profiles').select(PROFILE_COLS).eq('id', id).maybeSingle();
+    if (res.error || !res.data) return null;
+    return res.data;
+  }
+
   function normalizeUser(row) {
     return {
       id: row.id, name: row.name, hood: row.hood,
@@ -459,6 +470,7 @@
         return;
       }
       showFieldMsg($('loginError'), '', false);
+      saveSession(result.user.id);
       enterApp(normalizeUser(result.user));
     });
 
@@ -501,11 +513,13 @@
       }
       showFieldMsg($('signupError'), '', false);
       showToast('회원가입이 완료됐어요. 환영해요, ' + name + '님!', true);
+      saveSession(result.user.id);
       enterApp(normalizeUser(result.user));
     });
 
     $('toMypageBtn').addEventListener('click', function () { switchTab('mypage'); });
     $('logoutBtn').addEventListener('click', function () {
+      clearSession();
       state.currentUser = null;
       state.records = [];
       $('screen-app').hidden = true;
@@ -869,6 +883,15 @@
     });
 
     renderCourses();
+
+    // 새로고침해도 로그인 상태 유지: 저장된 세션이 있으면 로그인 화면 없이 바로 복원
+    var savedSessionId = readSession();
+    if (savedSessionId) {
+      fetchProfileById(savedSessionId).then(function (row) {
+        if (row) { enterApp(normalizeUser(row)); }
+        else { clearSession(); }
+      });
+    }
   }
 
   kakao.maps.load(initApp);
