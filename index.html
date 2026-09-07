@@ -17,6 +17,20 @@
 <meta name="apple-mobile-web-app-title" content="사부작사부작">
 </head>
 <body>
+<div class="splash" id="splash">
+  <div class="splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 20c1-4-2-5-2-8a5 5 0 0 1 10 0c0 3-3 4-2 8"/><circle cx="12" cy="8" r="1.4" fill="#fff" stroke="none"/></svg></div>
+  <div class="splash-name display">사부작<span>사부작</span></div>
+</div>
+<script>
+  // 카카오맵 로딩 등이 오래 걸려도 스플래시에 영원히 갇히지 않도록 안전장치
+  setTimeout(function () {
+    var el = document.getElementById('splash');
+    if (el && !el.classList.contains('hide')) {
+      el.classList.add('hide');
+      setTimeout(function () { el.remove(); }, 450);
+    }
+  }, 8000);
+</script>
 <div class="app-shell" id="appShell">
 
   <!-- LOGIN -->

@@ -884,13 +884,29 @@
 
     renderCourses();
 
+    // 스플래시 화면: 최소 1초는 보여줘서 로고 팝업 애니메이션이 끝까지 보이게 하고,
+    // 로그인 세션 복원 여부가 정해진 뒤에 자연스럽게 사라지게 해요.
+    var splashStart = Date.now();
+    function dismissSplash() {
+      var el = $('splash');
+      if (!el) return;
+      var wait = Math.max(0, 1000 - (Date.now() - splashStart));
+      setTimeout(function () {
+        el.classList.add('hide');
+        setTimeout(function () { el.remove(); }, 450);
+      }, wait);
+    }
+
     // 새로고침해도 로그인 상태 유지: 저장된 세션이 있으면 로그인 화면 없이 바로 복원
     var savedSessionId = readSession();
     if (savedSessionId) {
       fetchProfileById(savedSessionId).then(function (row) {
         if (row) { enterApp(normalizeUser(row)); }
         else { clearSession(); }
+        dismissSplash();
       });
+    } else {
+      dismissSplash();
     }
   }
 
