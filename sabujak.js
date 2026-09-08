@@ -320,7 +320,7 @@
     });
     sheetPolyline.setMap(sheetMap);
 
-    sheetMarker = new kakao.maps.Marker({ position: path[0], map: sheetMap });
+    sheetMarker = new kakao.maps.Marker({ position: path[path.length - 1], map: sheetMap });
 
     var bounds = new kakao.maps.LatLngBounds();
     path.forEach(function (p) { bounds.extend(p); });
@@ -341,7 +341,7 @@
     // 추천 경로(계획된 코스) - 안내용 참고선
     trackPolylineBg = new kakao.maps.Polyline({ path: path, strokeWeight: 6, strokeColor: course.color, strokeOpacity: 0.55, strokeStyle: 'shortdash' });
     trackPolylineBg.setMap(trackMap);
-    trackMarker = new kakao.maps.Marker({ position: path[0], map: trackMap, title: '코스 시작점' });
+    trackMarker = new kakao.maps.Marker({ position: path[path.length - 1], map: trackMap, title: '코스 도착점' });
 
     var bounds = new kakao.maps.LatLngBounds();
     path.forEach(function (p) { bounds.extend(p); });
