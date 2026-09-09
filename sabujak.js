@@ -648,11 +648,12 @@
     var avColors = ['#2F9E44', '#2F9BE0', '#8B6FE8', '#FF922B', '#F5B301'];
     async function renderRanking(mode) {
       var users = await fetchRankingUsers();
+      var myHood = (state.currentUser && state.currentUser.hood) || state.myHood;
       var src = users.map(function (u) {
         var isMe = !!(state.currentUser && u.id === state.currentUser.id);
         return { name: u.name + (isMe ? ' 님(나)' : ' 님'), stamps: u.stamps || 0, hood: u.hood, me: isMe };
       });
-      if (mode === 'local') src = src.filter(function (r) { return r.hood && r.hood === state.myHood; });
+      if (mode === 'local') src = src.filter(function (r) { return r.hood && r.hood === myHood; });
       src.sort(function (a, b) { return b.stamps - a.stamps; });
       var maxS = src[0] ? src[0].stamps : 1;
       var rank = 0, prevStamps = null;
@@ -666,7 +667,7 @@
           '<div class="rank-body"><div class="rank-name">' + r.name + '</div><div class="rank-bar-wrap"><div class="rank-bar" data-w="' + (r.stamps / maxS * 100) + '"></div></div></div>' +
           '<div class="rank-stamp">' + medalSvg() + r.stamps + '</div>' +
           '</div>';
-      }).join('') || '<p style="text-align:center;color:var(--ink-faint);font-size:12.5px;padding:30px 0;">' + (mode === 'local' ? state.myHood + '에는 아직 랭킹 데이터가 없어요' : '아직 가입한 회원이 없어요') + '</p>';
+      }).join('') || '<p style="text-align:center;color:var(--ink-faint);font-size:12.5px;padding:30px 0;">' + (mode === 'local' ? myHood + '에는 아직 랭킹 데이터가 없어요' : '아직 가입한 회원이 없어요') + '</p>';
       $('rankList').innerHTML = html;
       requestAnimationFrame(function () { qsa('#rankList .rank-bar').forEach(function (bar) { bar.style.width = bar.getAttribute('data-w') + '%'; }); });
     }
